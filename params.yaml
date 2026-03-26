@@ -1,0 +1,38 @@
+data_version: v1
+
+validation:
+  min_rows: 10
+  critical_tables:
+    - people
+    - transaction
+    - offer
+    - merchant
+
+features:
+  neg_sample_ratio: 10
+  items_cost_map:
+    "0-100": 50
+    "100-500": 300
+    "500-2500": 1500
+    "2500-10000": 6250
+    "10000+": 15000
+
+drift:
+  threshold: 0.25
+  method: ks+psi
+
+model:
+  objective: lambdarank
+  metric: map
+  eval_at: 100
+  learning_rate: 0.03
+  num_leaves: 31
+  max_depth: 7
+  min_child_samples: 20
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 5
+  lambda_l1: 0.1
+  lambda_l2: 1.0
+  n_estimators: 800
+  seed: 42

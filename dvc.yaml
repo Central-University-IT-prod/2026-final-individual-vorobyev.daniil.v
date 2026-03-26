@@ -1,0 +1,56 @@
+stages:
+  validate:
+    cmd: python scripts/validate.py
+    deps:
+      - scripts/validate.py
+      - app/pipeline/validation.py
+    params:
+      - data_version
+      - validation
+    outs:
+      - reports/validation_report.json:
+          cache: false
+
+  features:
+    cmd: python scripts/features.py
+    deps:
+      - scripts/features.py
+      - app/pipeline/features.py
+      - reports/validation_report.json
+    params:
+      - data_version
+      - features
+    outs:
+      - data/features:
+          cache: true
+
+  drift_check:
+    cmd: python scripts/drift_check.py
+    deps:
+      - scripts/drift_check.py
+      - app/pipeline/drift.py
+      - data/features
+    params:
+      - data_version
+      - drift
+    outs:
+      - reports/drift_report.json:
+          cache: false
+
+  train:
+    cmd: python scripts/train.py
+    deps:
+      - scripts/train.py
+      - app/pipeline/training.py
+      - app/pipeline/features.py
+      - data/features
+      - reports/drift_report.json
+    params:
+      - data_version
+      - model
+    outs:
+      - models/latest:
+          cache: true
+    metrics:
+      - reports/metrics.json:
+          cache: false
